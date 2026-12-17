@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NeuroMetric QI — Avaliação Cognitiva Avançada</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            navy: '#0F172A',
+            indigoBrand: '#4F46E5',
+            emeraldBrand: '#0D9488',
+            surface: '#F8FAFC',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Transições suaves */
+    .fade-in {
+      animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Botão touch-friendly mínimo 48px */
+    .btn-touch {
+      min-height: 48px;
+      transition: all 0.18s ease;
+    }
+    .btn-touch:active {
+      transform: scale(0.98);
+    }
+
+    /* Corsi block pulse */
+    .corsi-active {
+      background-color: #4F46E5 !important;
+      border-color: #3730A3 !important;
+      box-shadow: 0 0 20px rgba(79, 70, 229, 0.65);
+      transform: scale(0.96);
+    }
+    .corsi-clicked {
+      background-color: #0D9488 !important;
+      border-color: #0F766E !important;
+    }
+
+    /* Impressão dedicada apenas ao Certificado em Paisagem */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 8mm;
+      }
+      body * {
+        visibility: hidden !important;
+      }
+      #certificate-print-area, #certificate-print-area * {
+        visibility: visible !important;
+      }
+      #certificate-print-area {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        page-break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] antialiased">
+
+  <!-- Toast de Notificação (substitui alert()) -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Cabeçalho Principal -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="app.confirmGoHome()">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#0F172A] to-[#4F46E5] flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-base sm:text-lg tracking-tight text-[#0F172A]">NeuroMetric <span class="text-[#4F46E5]">QI</span></span>
+          <p class="text-[10px] sm:text-xs text-slate-500 -mt-1 font-medium">Avaliação Cognitiva Avançada</p>
+        </div>
+      </div>
+
+      <!-- Indicador durante o teste -->
+      <div id="header-test-meta" class="hidden items-center gap-3">
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
+          <svg class="w-3.5 h-3.5 text-[#4F46E5]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <span id="timer-display">00:00</span>
+        </div>
+        <button onclick="app.confirmGoHome()" class="text-xs font-semibold text-slate-500 hover:text-rose-600 px-2 py-1 rounded-lg transition">Sair</button>
+      </div>
+    </div>
+    <!-- Barra de Progresso -->
+    <div id="progress-bar-wrap" class="hidden w-full h-1.5 bg-slate-100">
+      <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-[#4F46E5] to-[#0D9488] transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== TELA 1: INICIAL ==================== -->
+    <section id="view-home" class="fade-in space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center relative overflow-hidden">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-[#4F46E5] text-xs font-semibold mb-4">
+          <span class="w-2 h-2 rounded-full bg-[#0D9488]"></span>
+          Psicometria Multidimensional • 5 Domínios
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight leading-tight">
+          Avalie seu perfil cognitivo com precisão científica
+        </h1>
+        <p class="mt-3 text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          O <strong>NeuroMetric QI</strong> combina matrizes progressivas, raciocínio lógico-matemático, inteligência visuoespacial, abstração verbal e desafios interativos de memória de trabalho e velocidade de processamento.
+        </p>
+
+        <!-- Modos de Teste -->
+        <div class="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left">
+          <button onclick="app.startTest('complete')" class="btn-touch group relative p-5 rounded-2xl border-2 border-[#4F46E5] bg-indigo-50/40 hover:bg-indigo-50 transition text-left flex flex-col justify-between shadow-sm">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#4F46E5]">Recomendado</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#4F46E5] text-white">24 desafios</span>
+              </div>
+              <h2 class="mt-2 text-lg font-bold text-[#0F172A]">Avaliação Completa</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-600">~15 a 20 min • Maior precisão psicométrica e análise detalhada dos 5 domínios.</p>
+            </div>
+            <div class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#4F46E5] group-hover:translate-x-1 transition">
+              Iniciar Avaliação Completa
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </button>
+
+          <button onclick="app.startTest('quick')" class="btn-touch group p-5 rounded-2xl border border-slate-200 bg-white hover:border-[#0D9488] hover:bg-teal-50/30 transition text-left flex flex-col justify-between shadow-sm">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#0D9488]">Versão Express</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-100 text-[#0D9488]">12 desafios</span>
+              </div>
+              <h2 class="mt-2 text-lg font-bold text-[#0F172A]">Avaliação Rápida</h2>
+              <p class="mt-1 text-xs sm:text-sm text-slate-600">~8 min • Amostra equilibrada cobrindo todos os 5 domínios cognitivos.</p>
+            </div>
+            <div class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-[#0D9488] group-hover:translate-x-1 transition">
+              Iniciar Avaliação Rápida
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Os 5 Domínios Avaliados -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-[#4F46E5] flex items-center justify-center shrink-0 font-bold">1</div>
+          <div>
+            <h3 class="font-bold text-sm text-[#0F172A]">Matrizes Progressivas</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Raciocínio fluido estilo Raven com padrões geométricos em matrizes 3×3.</p>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center shrink-0 font-bold">2</div>
+          <div>
+            <h3 class="font-bold text-sm text-[#0F172A]">Lógico-Matemático</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Sequências numéricas, dedução relacional e silogismos rigorosos.</p>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0 font-bold">3</div>
+          <div>
+            <h3 class="font-bold text-sm text-[#0F172A]">Visuoespacial</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Rotação mental 2D, planificação de cubos 3D, blocos empilhados e dobradura.</p>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 font-bold">4</div>
+          <div>
+            <h3 class="font-bold text-sm text-[#0F172A]">Verbal e Analógico</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Analogias estruturais, classificação conceitual e inferência lógica.</p>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex items-start gap-3 sm:col-span-2 lg:col-span-2">
+          <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 font-bold">5</div>
+          <div>
+            <h3 class="font-bold text-sm text-[#0F172A]">Memória de Trabalho e Velocidade (Interativo)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Blocos de Corsi, Span de Dígitos Inverso com teclado na tela e Sprint de Busca de Símbolos.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aviso Ético Transparente -->
+      <div class="bg-slate-100/80 border border-slate-200 rounded-2xl p-4 flex items-start gap-3 text-xs text-slate-600 leading-relaxed">
+        <svg class="w-5 h-5 text-slate-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <p>
+          <strong>Aviso Ético e Científico:</strong> O NeuroMetric QI oferece uma estimativa cognitiva avançada para fins educacionais, de autoconhecimento e triagem recreativa. Ele <strong>não substitui</strong> uma avaliação neuropsicológica clínica formal (como as escalas WAIS-IV ou WISC-V) aplicada por psicólogo habilitado.
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== TELA 2: EXECUÇÃO DO TESTE ==================== -->
+    <section id="view-test" class="hidden fade-in space-y-5">
+      <!-- Barra de contexto da questão -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="question-domain-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-[#4F46E5] border border-indigo-100">
+          Domínio
+        </span>
+        <span id="question-counter" class="text-xs sm:text-sm font-bold text-slate-600">
+          Desafio 1 de 24
+        </span>
+      </div>
+
+      <!-- Cartão da Questão -->
+      <div id="question-card" class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-7">
+        <!-- Conteúdo dinâmico injetado via JS -->
+      </div>
+    </section>
+
+    <!-- ==================== TELA 3: COLETA DE NOME ==================== -->
+    <section id="view-finish-form" class="hidden fade-in max-w-lg mx-auto">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-teal-50 text-[#0D9488] flex items-center justify-center mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h2 class="text-2xl font-extrabold text-[#0F172A]">Avaliação Concluída!</h2>
+        <p class="mt-2 text-sm text-slate-600">
+          Informe seus dados abaixo para gerar seu <strong>Relatório Psicométrico</strong> e emitir seu <strong>Certificado Digital</strong>.
+        </p>
+
+        <form id="participant-form" class="mt-6 space-y-4 text-left" onsubmit="app.submitParticipant(event)">
+          <div>
+            <label for="input-name" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Nome Completo *</label>
+            <input id="input-name" type="text" required minlength="2" maxlength="80" placeholder="Ex: Maria Clara Oliveira"
+              class="w-full h-12 px-4 rounded-xl border border-slate-300 focus:border-[#4F46E5] focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label for="input-age" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Idade (opcional)</label>
+            <input id="input-age" type="number" min="6" max="110" placeholder="Ex: 28"
+              class="w-full h-12 px-4 rounded-xl border border-slate-300 focus:border-[#4F46E5] focus:ring-2 focus:ring-indigo-100 outline-none text-sm font-medium" />
+          </div>
+          <button type="submit" id="btn-reveal-result" class="btn-touch w-full mt-2 rounded-xl bg-gradient-to-r from-[#0F172A] to-[#4F46E5] text-white font-bold text-sm sm:text-base shadow-md hover:opacity-95 flex items-center justify-center gap-2">
+            <span>Gerar Relatório e Certificado</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== TELA 4: RESULTADO E CERTIFICADO ==================== -->
+    <section id="view-result" class="hidden fade-in space-y-6">
+      <!-- Cartão Destaque de QI -->
+      <div class="bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#312E81] text-white rounded-3xl p-6 sm:p-8 shadow-lg relative overflow-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+          <div class="text-center md:text-left">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-teal-300 mb-3">
+              Relatório Psicométrico • <span id="res-mode-label">Completa</span>
+            </span>
+            <h2 class="text-xl sm:text-2xl font-bold text-white" id="res-name">Participante</h2>
+            <p class="text-xs text-slate-300 mt-1">Código de Verificação: <span id="res-code" class="font-mono font-bold text-amber-300">NM-2026-0000</span></p>
+            <div class="mt-5 flex items-baseline justify-center md:justify-start gap-3">
+              <span class="text-5xl sm:text-6xl font-extrabold tracking-tight text-white" id="res-iq">100</span>
+              <div>
+                <div class="text-xs uppercase tracking-wider text-slate-300 font-semibold">QI Estimado</div>
+                <div class="text-sm font-bold text-teal-300" id="res-classification">Média</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/10">
+              <div class="text-xs text-slate-300">Percentil</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-white mt-1" id="res-percentile">50%</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/10">
+              <div class="text-xs text-slate-300">Acertos</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-white mt-1" id="res-accuracy">0%</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur rounded-2xl p-3.5 border border-white/10">
+              <div class="text-xs text-slate-300">Tempo</div>
+              <div class="text-xl sm:text-2xl font-extrabold text-white mt-1" id="res-duration">00:00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráficos: Curva de Gauss + Radar -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-sm sm:text-base text-[#0F172A] mb-1">Distribuição Populacional (Curva de Gauss)</h3>
+          <p class="text-xs text-slate-500 mb-4">Média = 100 • Desvio Padrão = 15</p>
+          <div id="gauss-chart-container" class="w-full"></div>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-sm sm:text-base text-[#0F172A] mb-1">Perfil nos 5 Domínios Cognitivos</h3>
+          <p class="text-xs text-slate-500 mb-4">Desempenho percentual por área avaliada</p>
+          <div id="radar-chart-container" class="w-full flex justify-center"></div>
+        </div>
+      </div>
+
+      <!-- Barras de Desempenho + Análise Personalizada -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <h3 class="font-bold text-base text-[#0F172A]">Análise Detalhada por Domínio</h3>
+        <div id="domain-bars-container" class="space-y-3.5"></div>
+        <div id="personalized-analysis" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
+      </div>
+
+      <!-- Pré-visualização do Certificado Digital -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-base text-[#0F172A]">Certificado Digital de Avaliação Cognitiva</h3>
+            <p class="text-xs text-slate-500">Salve em alta resolução (PNG) ou imprima / salve em PDF.</p>
+          </div>
+        </div>
+
+        <!-- Certificado Visual (usado também para @media print) -->
+        <div id="certificate-print-area" class="w-full bg-[#FFFDF9] border-[6px] border-double border-[#0F172A] rounded-2xl p-5 sm:p-8 relative overflow-hidden shadow-inner">
+          <div class="border-2 border-[#D4AF37] rounded-xl p-4 sm:p-7 relative">
+            <!-- Cabeçalho Certificado -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-slate-200 pb-4">
+              <div class="flex items-center gap-3">
+                <svg class="w-11 h-11 shrink-0" viewBox="0 0 64 64">
+                  <polygon points="32,4 58,18 58,46 32,60 6,46 6,18" fill="#0F172A" stroke="#D4AF37" stroke-width="3"/>
+                  <circle cx="32" cy="32" r="12" fill="none" stroke="#D4AF37" stroke-width="2.5"/>
+                  <circle cx="32" cy="32" r="4" fill="#0D9488"/>
+                </svg>
+                <div class="text-center sm:text-left">
+                  <div class="font-extrabold text-lg text-[#0F172A] tracking-tight">NEUROMETRIC QI</div>
+                  <div class="text-[10px] uppercase tracking-[0.2em] text-slate-500 font-semibold">Certificado de Avaliação Cognitiva</div>
+                </div>
+              </div>
+              <div class="text-center sm:text-right">
+                <div class="text-[10px] uppercase tracking-wider text-slate-500">Código de Verificação</div>
+                <div id="cert-code" class="font-mono text-xs font-bold text-[#0F172A]">NM-2026-XXXX</div>
+              </div>
+            </div>
+
+            <!-- Corpo Certificado -->
+            <div class="py-5 text-center space-y-2">
+              <p class="text-xs uppercase tracking-[0.2em] text-slate-500">Certificamos que</p>
+              <h4 id="cert-name" class="font-serif text-2xl sm:text-3xl font-bold text-[#0F172A]">Nome do Participante</h4>
+              <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto">
+                concluiu com êxito a avaliação cognitiva multidimensional <strong>NeuroMetric QI</strong>, obtendo os seguintes indicadores psicométricos:
+              </p>
+
+              <div class="mt-4 inline-flex flex-wrap items-center justify-center gap-4 sm:gap-8 bg-slate-50 border border-slate-200 rounded-xl px-6 py-3">
+                <div>
+                  <div class="text-[10px] uppercase text-slate-500 font-semibold">QI Estimado</div>
+                  <div id="cert-iq" class="text-2xl sm:text-3xl font-extrabold text-[#4F46E5]">100</div>
+                </div>
+                <div class="w-px h-8 bg-slate-300 hidden sm:block"></div>
+                <div>
+                  <div class="text-[10px] uppercase text-slate-500 font-semibold">Percentil</div>
+                  <div id="cert-percentile" class="text-xl sm:text-2xl font-bold text-[#0F172A]">50%</div>
+                </div>
+                <div class="w-px h-8 bg-slate-300 hidden sm:block"></div>
+                <div>
+                  <div class="text-[10px] uppercase text-slate-500 font-semibold">Classificação</div>
+                  <div id="cert-classification" class="text-base sm:text-lg font-bold text-[#0D9488]">Média</div>
+                </div>
+              </div>
+
+              <!-- Resumo 5 domínios -->
+              <div id="cert-domains-row" class="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]"></div>
+            </div>
+
+            <!-- Rodapé Certificado -->
+            <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+              <div>Data da Avaliação: <strong id="cert-date" class="text-slate-700">--/--/----</strong></div>
+              <div class="italic">Estimativa psicométrica educacional • NeuroMetric QI</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ações do Certificado e Compartilhamento -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button onclick="app.downloadCertificatePNG()" class="btn-touch px-4 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Baixar Certificado (PNG)
+          </button>
+          <button onclick="window.print()" class="btn-touch px-4 rounded-xl bg-[#4F46E5] hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Imprimir / Salvar PDF
+          </button>
+          <button onclick="app.shareWhatsApp()" class="btn-touch px-4 rounded-xl bg-[#0D9488] hover:bg-teal-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            Enviar no WhatsApp
+          </button>
+          <button onclick="app.copySummary()" class="btn-touch px-4 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar Resumo
+          </button>
+        </div>
+
+        <div class="pt-2 text-center">
+          <button onclick="app.goHome()" class="text-xs font-bold text-[#4F46E5] hover:underline">Refazer ou Iniciar Nova Avaliação</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TELA 5: ÁREA DO AVALIADOR ==================== -->
+    <section id="view-admin" class="hidden fade-in space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-[#0F172A]">Área do Avaliador</h2>
+          <p class="text-xs text-slate-500">Acompanhamento remoto em tempo real dos testes concluídos.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="app.exportCSV()" class="btn-touch px-4 rounded-xl bg-[#0D9488] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+            Exportar Todos em CSV
+          </button>
+          <button onclick="app.goHome()" class="btn-touch px-4 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold">
+            Voltar
+          </button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center">
+          <div class="text-xs text-slate-500 font-medium">Total de Testes</div>
+          <div id="admin-kpi-total" class="text-2xl font-extrabold text-[#0F172A] mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center">
+          <div class="text-xs text-slate-500 font-medium">QI Médio</div>
+          <div id="admin-kpi-avg" class="text-2xl font-extrabold text-[#4F46E5] mt-1">--</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center">
+          <div class="text-xs text-slate-500 font-medium">Maior QI</div>
+          <div id="admin-kpi-max" class="text-2xl font-extrabold text-[#0D9488] mt-1">--</div>
+        </div>
+      </div>
+
+      <!-- Busca + Lista -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row gap-3 items-center justify-between">
+          <input id="admin-search" type="text" oninput="app.renderAdminList()" placeholder="Buscar participante por nome ou código..."
+            class="w-full sm:max-w-sm h-11 px-4 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#4F46E5]" />
+          <span id="admin-sync-badge" class="text-xs font-semibold text-teal-600 bg-teal-50 px-3 py-1 rounded-full">Sincronizado</span>
+        </div>
+        <div id="admin-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Integração Webhook / Formspree / Google Forms -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+        <h3 class="font-bold text-sm text-[#0F172A]">Integração Opcional: Webhook / Formspree (Notificação por E-mail)</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          O painel acima já recebe todos os resultados remotamente de forma nativa. Se desejar também receber um disparo automático em segundo plano (ex: Formspree para seu e-mail ou Webhook), cole a URL abaixo:
+        </p>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="admin-webhook-url" type="url" placeholder="https://formspree.io/f/seu-codigo"
+            class="flex-1 h-11 px-4 rounded-xl border border-slate-300 text-sm outline-none focus:border-[#4F46E5]" />
+          <button onclick="app.saveWebhook()" class="btn-touch px-5 rounded-xl bg-[#0F172A] text-white text-xs font-bold">Salvar URL</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="mt-auto border-t border-slate-200 bg-white py-5 px-4">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>© 2026 NeuroMetric QI • Avaliação Cognitiva Multidimensional</div>
+      <button onclick="app.openPinModal()" class="text-slate-400 hover:text-[#4F46E5] font-semibold transition">
+        Área do Avaliador
+      </button>
+    </div>
+  </footer>
+
+  <!-- Modal PIN Avaliador -->
+  <div id="modal-pin" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <h3 class="text-lg font-extrabold text-[#0F172A]">Acesso do Avaliador</h3>
+      <p class="text-xs text-slate-500">Digite o PIN de acesso para visualizar os resultados remotos. <span class="text-slate-400">(PIN padrão: 2026)</span></p>
+      <input id="input-pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN"
+        class="w-full h-12 px-4 text-center tracking-[0.4em] text-lg font-bold rounded-xl border border-slate-300 focus:border-[#4F46E5] outline-none" />
+      <div class="flex gap-2">
+        <button onclick="app.closePinModal()" class="btn-touch flex-1 rounded-xl border border-slate-300 text-slate-600 font-bold text-sm">Cancelar</button>
+        <button onclick="app.verifyPin()" class="btn-touch flex-1 rounded-xl bg-[#4F46E5] text-white font-bold text-sm">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Confirmação Genérico (substitui confirm()) -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <h3 id="confirm-title" class="text-lg font-extrabold text-[#0F172A]">Confirmar</h3>
+      <p id="confirm-message" class="text-sm text-slate-600"></p>
+      <div class="flex gap-2">
+        <button onclick="app.closeConfirm(false)" class="btn-touch flex-1 rounded-xl border border-slate-300 text-slate-600 font-bold text-sm">Cancelar</button>
+        <button onclick="app.closeConfirm(true)" class="btn-touch flex-1 rounded-xl bg-rose-600 text-white font-bold text-sm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase + Lógica Completa da Aplicação -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== CONFIGURAÇÃO FIREBASE ====================
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'neurometric-qi-default';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeAdmin = null;
+    let remoteResults = [];
+    let savedWebhookUrl = '';
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          console.info('Firebase config não detectada; operando em modo local.');
+          return;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const fbApp = initializeApp(firebaseConfig);
+        auth = getAuth(fbApp);
+        db = getFirestore(fbApp);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        // Carregar webhook salvo se existir
+        if (currentUser && db) {
+          try {
+            const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'webhook'));
+            if (snap.exists() && snap.data().url) {
+              savedWebhookUrl = snap.data().url;
+              const inp = document.getElementById('admin-webhook-url');
+              if (inp) inp.value = savedWebhookUrl;
+            }
+          } catch (e) { console.warn('Aviso webhook:', e); }
+        }
+      } catch (err) {
+        console.warn('Fallback local ativado:', err);
+      }
+    }
+
+    // ==================== UTILITÁRIOS SVG PARA MATRIZES E ESPACIAL ====================
+    const COLORS = {
+      indigo: '#4F46E5',
+      emerald: '#0D9488',
+      amber: '#D97706',
+      navy: '#0F172A',
+      slate: '#CBD5E1'
+    };
+
+    function svgShape(shape, color, fillMode = 'solid', size = 28) {
+      const cx = 50, cy = 50;
+      const stroke = color;
+      let fill = fillMode === 'solid' ? color : (fillMode === 'empty' ? 'none' : `url(#stripe-${color.replace('#','')})`);
+      let defs = fillMode === 'striped' ? `
+        <defs>
+          <pattern id="stripe-${color.replace('#','')}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="${color}" stroke-width="3" />
+          </pattern>
+        </defs>` : '';
+
+      if (shape === 'circle') {
+        return `${defs}<circle cx="${cx}" cy="${cy}" r="${size}" fill="${fill}" stroke="${stroke}" stroke-width="4"/>`;
+      }
+      if (shape === 'square') {
+        const s = size * 1.75;
+        return `${defs}<rect x="${cx - s/2}" y="${cy - s/2}" width="${s}" height="${s}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="4"/>`;
+      }
+      if (shape === 'triangle') {
+        const r = size * 1.15;
+        return `${defs}<polygon points="${cx},${cy - r} ${cx + r},${cy + r*0.85} ${cx - r},${cy + r*0.85}" fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>`;
+      }
+      if (shape === 'diamond') {
+        const r = size * 1.1;
+        return `${defs}<polygon points="${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}" fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>`;
+      }
+      if (shape === 'hexagon') {
+        const r = size * 1.1;
+        const pts = [0,1,2,3,4,5].map(i => {
+          const a = (Math.PI / 3) * i - Math.PI / 6;
+          return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+        }).join(' ');
+        return `${defs}<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>`;
+      }
+      return '';
+    }
+
+    function svgArrow(angle, fillMode) {
+      const color = COLORS.indigo;
+      let fill = fillMode === 'solid' ? color : (fillMode === 'empty' ? 'none' : 'url(#stripe-arrow)');
+      const defs = fillMode === 'striped' ? `
+        <defs>
+          <pattern id="stripe-arrow" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="6" stroke="${color}" stroke-width="3" />
+          </pattern>
+        </defs>` : '';
+      return `${defs}<g transform="rotate(${angle} 50 50)">
+        <polygon points="50,14 76,46 60,46 60,84 40,84 40,46 24,46" fill="${fill}" stroke="${color}" stroke-width="4" stroke-linejoin="round"/>
+      </g>`;
+    }
+
+    function svgDots(count) {
+      const layouts = {
+        1: [[50,50]],
+        2: [[34,50],[66,50]],
+        3: [[50,28],[32,66],[68,66]],
+        4: [[34,34],[66,34],[34,66],[66,66]],
+        5: [[30,30],[70,30],[50,50],[30,70],[70,70]],
+        6: [[32,26],[68,26],[32,50],[68,50],[32,74],[68,74]],
+        7: [[30,26],[70,26],[30,50],[50,50],[70,50],[30,74],[70,74]],
+        8: [[26,28],[50,28],[74,28],[34,50],[66,50],[26,72],[50,72],[74,72]],
+        9: [[26,26],[50,26],[74,26],[26,50],[50,50],[74,50],[26,74],[50,74],[74,74]]
+      };
+      return (layouts[count] || []).map(([x,y]) => `<circle cx="${x}" cy="${y}" r="8.5" fill="${COLORS.navy}"/>`).join('');
+    }
+
+    function svgOrbit(cornerIdx) {
+      const coords = [[24,24],[76,24],[76,76],[24,76]]; // 0=TL,1=TR,2=BR,3=BL
+      const [cx, cy] = coords[cornerIdx % 4];
+      return `
+        <rect x="24" y="24" width="52" height="52" fill="none" stroke="#94A3B8" stroke-width="3" stroke-dasharray="4 3"/>
+        <circle cx="${cx}" cy="${cy}" r="11" fill="${COLORS.emerald}" stroke="${COLORS.navy}" stroke-width="3"/>
+      `;
+    }
+
+    function svgXorSegments(segs) {
+      const map = {
+        top: '<line x1="20" y1="20" x2="80" y2="20" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>',
+        right: '<line x1="80" y1="20" x2="80" y2="80" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>',
+        bottom: '<line x1="20" y1="80" x2="80" y2="80" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>',
+        left: '<line x1="20" y1="20" x2="20" y2="80" stroke="#0F172A" stroke-width="6" stroke-linecap="round"/>',
+        diag1: '<line x1="20" y1="20" x2="80" y2="80" stroke="#4F46E5" stroke-width="6" stroke-linecap="round"/>',
+        diag2: '<line x1="80" y1="20" x2="20" y2="80" stroke="#0D9488" stroke-width="6" stroke-linecap="round"/>'
+      };
+      return `<rect x="20" y="20" width="60" height="60" fill="none" stroke="#E2E8F0" stroke-width="2"/>` + segs.map(s => map[s]).join('');
+    }
+
+    function svgNested(outerShape, innerShape, inverted) {
+      const outerFill = inverted ? '#FFFFFF' : COLORS.indigo;
+      const innerFill = inverted ? COLORS.indigo : '#FFFFFF';
+      const outerStroke = COLORS.indigo;
+      const innerStroke = inverted ? COLORS.indigo : '#FFFFFF';
+
+      const draw = (shape, size, fill, stroke) => {
+        const cx = 50, cy = 50;
+        if (shape === 'circle') return `<circle cx="${cx}" cy="${cy}" r="${size}" fill="${fill}" stroke="${stroke}" stroke-width="3.5"/>`;
+        if (shape === 'square') {
+          const s = size * 1.75;
+          return `<rect x="${cx-s/2}" y="${cy-s/2}" width="${s}" height="${s}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="3.5"/>`;
+        }
+        if (shape === 'hexagon') {
+          const r = size * 1.1;
+          const pts = [0,1,2,3,4,5].map(i => {
+            const a = (Math.PI/3)*i - Math.PI/6;
+            return `${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`;
+          }).join(' ');
+          return `<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-width="3.5"/>`;
+        }
+        if (shape === 'triangle') {
+          const r = size * 1.15;
+          return `<polygon points="${cx},${cy-r} ${cx+r},${cy+r*0.85} ${cx-r},${cy+r*0.85}" fill="${fill}" stroke="${stroke}" stroke-width="3.5"/>`;
+        }
+        if (shape === 'diamond') {
+          const r = size * 1.1;
+          return `<polygon points="${cx},${cy-r} ${cx+r},${cy} ${cx},${cy+r} ${cx-r},${cy}" fill="${fill}" stroke="${stroke}" stroke-width="3.5"/>`;
+        }
+        return '';
+      };
+      return draw(outerShape, 34, outerFill, outerStroke) + draw(innerShape, 14, innerFill, innerStroke);
+    }
+
+    function wrapCellSVG(inner) {
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">${inner}</svg>`;
+    }
+
+    // Poliminó assimétrico (Q12)
+    function svgPolyomino(angle = 0, mirror = false) {
+      const transform = mirror
+        ? `translate(100,0) scale(-1,1) rotate(${angle} 50 50)`
+        : `rotate(${angle} 50 50)`;
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <g transform="${transform}">
+          <rect x="28" y="18" width="20" height="20" rx="2" fill="#4F46E5" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="48" y="18" width="20" height="20" rx="2" fill="#4F46E5" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="28" y="38" width="20" height="20" rx="2" fill="#4F46E5" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="28" y="58" width="20" height="20" rx="2" fill="#4F46E5" stroke="#0F172A" stroke-width="2.5"/>
+          <rect x="48" y="38" width="20" height="20" rx="2" fill="#0D9488" stroke="#0F172A" stroke-width="2.5"/>
+          <circle cx="58" cy="28" r="5" fill="#FDE047"/>
+        </g>
+      </svg>`;
+    }
+
+    // Cubo Isométrico (Q13)
+    function svgIsoCube(topSym, leftSym, rightSym) {
+      return `<svg viewBox="0 0 120 120" class="w-full h-full">
+        <polygon points="60,14 104,38 60,62 16,38" fill="#EEF2FF" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="16,38 60,62 60,108 16,84" fill="#E2E8F0" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="104,38 60,62 60,108 104,84" fill="#CBD5E1" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="60" y="44" text-anchor="middle" font-size="18" font-weight="bold" fill="#0F172A">${topSym}</text>
+        <text x="38" y="79" text-anchor="middle" font-size="18" font-weight="bold" fill="#4F46E5">${leftSym}</text>
+        <text x="82" y="79" text-anchor="middle" font-size="18" font-weight="bold" fill="#0D9488">${rightSym}</text>
+      </svg>`;
+    }
+
+    // Planificação do Cubo (Q13)
+    function svgCubeNet() {
+      const cell = (x, y, sym, bg='#F8FAFC') => `
+        <rect x="${x}" y="${y}" width="36" height="36" fill="${bg}" stroke="#0F172A" stroke-width="2"/>
+        <text x="${x+18}" y="${y+24}" text-anchor="middle" font-size="18" font-weight="bold" fill="#0F172A">${sym}</text>
+      `;
+      return `<svg viewBox="0 0 150 170" class="w-40 h-44 mx-auto">
+        ${cell(57, 10, '▲')}
+        ${cell(21, 46, '●')}
+        ${cell(57, 46, '★', '#EEF2FF')}
+        ${cell(93, 46, '■')}
+        ${cell(57, 82, '◆')}
+        ${cell(57, 118, '✚')}
+      </svg>`;
+    }
+
+    // Estrutura de Blocos 3D (Q14) -> 11 blocos
+    function svgBlockStack() {
+      const heights = [
+        [3, 2, 1],
+        [2, 1, 0],
+        [1, 1, 0]
+      ];
+      const dx = 26, dy = 15, dz = 24;
+      const ox = 110, oy = 115;
+      let cubes = '';
+      for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+          for (let z = 0; z < heights[r][c]; z++) {
+            const x = ox + (c - r) * dx;
+            const y = oy + (c + r) * dy - z * dz;
+            cubes += `
+              <polygon points="${x},${y-dz} ${x+dx},${y-dz+dy} ${x},${y-dz+2*dy} ${x-dx},${y-dz+dy}" fill="#EEF2FF" stroke="#0F172A" stroke-width="1.8" stroke-linejoin="round"/>
+              <polygon points="${x-dx},${y-dz+dy} ${x},${y-dz+2*dy} ${x},${y+2*dy} ${x-dx},${y+dy}" fill="#C7D2FE" stroke="#0F172A" stroke-width="1.8" stroke-linejoin="round"/>
+              <polygon points="${x+dx},${y-dz+dy} ${x},${y-dz+2*dy} ${x},${y+2*dy} ${x+dx},${y+dy}" fill="#818CF8" stroke="#0F172A" stroke-width="1.8" stroke-linejoin="round"/>
+            `;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 220 190" class="w-56 h-48 mx-auto">${cubes}</svg>`;
+    }
+
+    // Dobradura de papel (Q15)
+    function svgPaperFoldPrompt() {
+      return `<svg viewBox="0 0 320 96" class="w-full max-w-sm mx-auto">
+        <!-- Passo 1 -->
+        <rect x="10" y="12" width="72" height="72" fill="#EEF2FF" stroke="#0F172A" stroke-width="2"/>
+        <line x1="46" y1="8" x2="46" y2="88" stroke="#4F46E5" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="98" y="54" font-size="18" fill="#64748B">→</text>
+        <!-- Passo 2 -->
+        <rect x="122" y="12" width="36" height="72" fill="#E0E7FF" stroke="#0F172A" stroke-width="2"/>
+        <line x1="118" y1="48" x2="162" y2="48" stroke="#4F46E5" stroke-width="2" stroke-dasharray="4 3"/>
+        <text x="176" y="54" font-size="18" fill="#64748B">→</text>
+        <!-- Passo 3 (Furo no canto inferior direito externo) -->
+        <rect x="206" y="48" width="36" height="36" fill="#C7D2FE" stroke="#0F172A" stroke-width="2"/>
+        <circle cx="232" cy="74" r="5" fill="#0F172A"/>
+        <text x="260" y="70" font-size="11" font-weight="bold" fill="#4F46E5">Furo</text>
+      </svg>`;
+    }
+
+    function svgPaperUnfolded(holes) {
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <rect x="12" y="12" width="76" height="76" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.5"/>
+        <line x1="50" y1="12" x2="50" y2="88" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="3 3"/>
+        <line x1="12" y1="50" x2="88" y2="50" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="3 3"/>
+        ${holes.map(([x,y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#0F172A"/>`).join('')}
+      </svg>`;
+    }
+
+    // Símbolos para Busca de Símbolos (Q24)
+    const SEARCH_SYMBOLS = [
+      '<circle cx="24" cy="24" r="14" fill="none" stroke="#0F172A" stroke-width="3.5"/><circle cx="24" cy="24" r="4" fill="#4F46E5"/>',
+      '<rect x="10" y="10" width="28" height="28" fill="none" stroke="#0F172A" stroke-width="3.5"/><line x1="10" y1="10" x2="38" y2="38" stroke="#0D9488" stroke-width="3"/>',
+      '<polygon points="24,8 40,38 8,38" fill="none" stroke="#0F172A" stroke-width="3.5"/>',
+      '<polygon points="24,8 40,24 24,40 8,24" fill="none" stroke="#4F46E5" stroke-width="3.5"/>',
+      '<line x1="10" y1="24" x2="38" y2="24" stroke="#0F172A" stroke-width="4"/><line x1="24" y1="10" x2="24" y2="38" stroke="#0F172A" stroke-width="4"/>',
+      '<path d="M12 34 L24 12 L36 34" fill="none" stroke="#0D9488" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+      '<circle cx="24" cy="24" r="14" fill="none" stroke="#0F172A" stroke-width="3.5"/><line x1="10" y1="24" x2="38" y2="24" stroke="#0F172A" stroke-width="3"/>',
+      '<rect x="12" y="12" width="24" height="24" rx="6" fill="none" stroke="#4F46E5" stroke-width="3.5"/><circle cx="24" cy="24" r="4" fill="#0F172A"/>',
+      '<polygon points="24,38 40,10 8,10" fill="none" stroke="#0D9488" stroke-width="3.5"/>',
+      '<path d="M12 14 L36 14 L12 34 L36 34" fill="none" stroke="#0F172A" stroke-width="3.5" stroke-linejoin="round"/>'
+    ];
+
+    // ==================== BANCO DE 24 QUESTÕES RIGOROSAS ====================
+    const QUESTIONS = [
+      // --- DOMÍNIO 1: MATRIZES PROGRESSIVAS (Q1-Q6) ---
+      {
+        id: 'Q1', domain: 'matrizes', domainLabel: 'Matrizes Progressivas', type: 'matrix', weight: 1.0, quick: true,
+        prompt: 'Qual figura completa logicamente o padrão da matriz 3×3?',
+        cells: [
+          wrapCellSVG(svgShape('circle', COLORS.indigo)), wrapCellSVG(svgShape('square', COLORS.emerald)), wrapCellSVG(svgShape('triangle', COLORS.amber)),
+          wrapCellSVG(svgShape('square', COLORS.amber)), wrapCellSVG(svgShape('triangle', COLORS.indigo)), wrapCellSVG(svgShape('circle', COLORS.emerald)),
+          wrapCellSVG(svgShape('triangle', COLORS.emerald)), wrapCellSVG(svgShape('circle', COLORS.amber)), null
+        ],
+        options: [
+          wrapCellSVG(svgShape('square', COLORS.indigo)),   // Correta (0)
+          wrapCellSVG(svgShape('square', COLORS.emerald)),
+          wrapCellSVG(svgShape('circle', COLORS.indigo)),
+          wrapCellSVG(svgShape('triangle', COLORS.indigo)),
+          wrapCellSVG(svgShape('square', COLORS.amber)),
+          wrapCellSVG(svgShape('diamond', COLORS.indigo))
+        ],
+        correct: 0
+      },
+      {
+        id: 'Q2', domain: 'matrizes', domainLabel: 'Matrizes Progressivas', type: 'matrix', weight: 1.15, quick: false,
+        prompt: 'Observe a rotação e o preenchimento das setas para completar a matriz:',
+        cells: [
+          wrapCellSVG(svgArrow(0, 'empty')), wrapCellSVG(svgArrow(90, 'empty')), wrapCellSVG(svgArrow(180, 'empty')),
+          wrapCellSVG(svgArrow(90, 'striped')), wrapCellSVG(svgArrow(180, 'striped')), wrapCellSVG(svgArrow(270, 'striped')),
+          wrapCellSVG(svgArrow(180, 'solid')), wrapCellSVG(svgArrow(270, 'solid')), null
+        ],
+        options: [
+          wrapCellSVG(svgArrow(90, 'solid')),
+          wrapCellSVG(svgArrow(0, 'striped')),
+          wrapCellSVG(svgArrow(0, 'solid')),   // Correta (2)
+          wrapCellSVG(svgArrow(180, 'solid')),
+          wrapCellSVG(svgArrow(270, 'empty')),
+          wrapCellSVG(svgArrow(0, 'empty'))
+        ],
+        correct: 2
+      },
+      {
+        id: 'Q3', domain: 'matrizes', domainLabel: 'Matrizes Progressivas', type: 'matrix', weight: 1.25, quick: true,
+        prompt: 'Identifique a relação quantitativa entre as colunas de cada linha:',
+        cells: [
+          wrapCellSVG(svgDots(1)), wrapCellSVG(svgDots(2)), wrapCellSVG(svgDots(3)),
+          wrapCellSVG(svgDots(2)), wrapCellSVG(svgDots(3)), wrapCellSVG(svgDots(5)),
+          wrapCellSVG(svgDots(3)), wrapCellSVG(svgDots(4)), null
+        ],
+        options: [
+          wrapCellSVG(svgDots(5)),
+          wrapCellSVG(svgDots(6)),
+          wrapCellSVG(svgDots(8)),
+          wrapCellSVG(svgDots(7)), // Correta (3)
+          wrapCellSVG(svgDots(9)),
+          wrapCellSVG(svgDots(4))
+        ],
+        correct: 3
+      },
+      {
+        id: 'Q4', domain: 'matrizes', domainLabel: 'Matrizes Progressivas', type: 'matrix', weight: 1.35, quick: false,
+        prompt: 'Acompanhe o deslocamento do ponto verde pelos cantos do quadrado:',
+        cells: [
+          wrapCellSVG(svgOrbit(0)), wrapCellSVG(svgOrbit(1)), wrapCellSVG(svgOrbit(2)),
+          wrapCellSVG(svgOrbit(1)), wrapCellSVG(svgOrbit(2)), wrapCellSVG(svgOrbit(3)),
+          wrapCellSVG(svgOrbit(2)), wrapCellSVG(svgOrbit(3)), null
+        ],
+        options: [
+          wrapCellSVG(svgOrbit(1)),
+          wrapCellSVG(svgOrbit(0)), // Correta (1)
+          wrapCellSVG(svgOrbit(2)),
+          wrapCellSVG(svgOrbit(3)),
+          wrapCellSVG('<rect x="24" y="24" width="52" height="52" fill="none" stroke="#94A3B8" stroke-width="3"/><circle cx="50" cy="50" r="11" fill="#0D9488" stroke="#0F172A" stroke-width="3"/>'),
+          wrapCellSVG('<rect x="24" y="24" width="52" height="52" fill="none" stroke="#94A3B8" stroke-width="3"/><circle cx="50" cy="24" r="11" fill="#0D9488" stroke="#0F172A" stroke-width="3"/>')
+        ],
+        correct: 1
+      },
+      {
+        id: 'Q5', domain: 'matrizes', domainLabel: 'Matrizes Progressivas', type: 'matrix', weight: 1.5, quick: true,
+        prompt: 'Combine as duas primeiras colunas de cada linha para deduzir a terceira:',
+        cells: [
+          wrapCellSVG(svgXorSegments(['top','left'])), wrapCellSVG(svgXorSegments(['left','bottom'])), wrapCellSVG(svgXorSegments(['top','bottom'])),
+          wrapCellSVG(svgXorSegments(['top','right','diag1'])), wrapCellSVG(svgXorSegments(['right','diag1','left'])), wrapCellSVG(svgXorSegments(['top','left'])),
+          wrapCellSVG(svgXorSegments(['top','bottom','diag1','diag2'])), wrapCellSVG(svgXorSegments(['bottom','diag2','right'])), null
+        ],
+        options: [
+          wrapCellSVG(svgXorSegments(['top','right','diag2'])),
+          wrapCellSVG(svgXorSegments(['top','bottom','right'])),
+          wrapCellSVG(svgXorSegments(['diag1','diag2'])),
+          wrapCellSVG(svgXorSegments(['top','right','diag1'])), // Correta (3)
+          wrapCellSVG(svgXorSegments(['left','right','diag1'])),
+          wrapCellSVG(svgXorSegments(['top','left','bottom']))
+        ],
+        correct: 3
+      },
+      {
+        id: 'Q6', domain: 'matrizes', domainLabel: 'Matrizes Progressivas', type: 'matrix', weight: 1.65, quick: false,
+        prompt: 'Analise simultaneamente a forma externa, a forma interna e a alternância de cores:',
+        cells: [
+          wrapCellSVG(svgNested('circle','triangle',false)), wrapCellSVG(svgNested('circle','diamond',true)), wrapCellSVG(svgNested('circle','circle',false)),
+          wrapCellSVG(svgNested('square','triangle',true)), wrapCellSVG(svgNested('square','diamond',false)), wrapCellSVG(svgNested('square','circle',true)),
+          wrapCellSVG(svgNested('hexagon','triangle',false)), wrapCellSVG(svgNested('hexagon','diamond',true)), null
+        ],
+        options: [
+          wrapCellSVG(svgNested('hexagon','circle',true)),
+          wrapCellSVG(svgNested('hexagon','diamond',false)),
+          wrapCellSVG(svgNested('square','circle',false)),
+          wrapCellSVG(svgNested('hexagon','triangle',false)),
+          wrapCellSVG(svgNested('hexagon','circle',false)), // Correta (4)
+          wrapCellSVG(svgNested('circle','hexagon',false))
+        ],
+        correct: 4
+      },
+
+      // --- DOMÍNIO 2: LÓGICO-MATEMÁTICO (Q7-Q11) ---
+      {
+        id: 'Q7', domain: 'logica', domainLabel: 'Lógico-Matemático', type: 'mcq', weight: 1.0, quick: true,
+        prompt: 'Qual número completa logicamente a sequência abaixo?',
+        highlight: '2,  6,  12,  20,  30,  ?',
+        options: ['38', '40', '42', '44'],
+        correct: 2
+      },
+      {
+        id: 'Q8', domain: 'logica', domainLabel: 'Lógico-Matemático', type: 'mcq', weight: 1.2, quick: false,
+        prompt: 'Identifique o próximo número da sequência intercalada:',
+        highlight: '3,  10,  6,  14,  12,  18,  ?',
+        options: ['20', '22', '24', '26'],
+        correct: 2
+      },
+      {
+        id: 'Q9', domain: 'logica', domainLabel: 'Lógico-Matemático', type: 'mcq', weight: 1.4, quick: false,
+        prompt: 'Qual é o próximo termo desta sequência numérica?',
+        highlight: '4,  9,  25,  49,  121,  ?',
+        options: ['144', '169', '196', '225'],
+        correct: 1
+      },
+      {
+        id: 'Q10', domain: 'logica', domainLabel: 'Lógico-Matemático', type: 'mcq', weight: 1.35, quick: true,
+        prompt: 'Cinco pessoas (Ana, Bruno, Carla, Diego e Elisa) formam uma fila do 1º ao 5º lugar:\n• Ana está imediatamente à frente de Bruno.\n• Carla está exatamente na 3ª posição.\n• Diego ocupa a 5ª posição.\n• Elisa não está na 1ª posição.\n\nQuem está na 4ª posição?',
+        options: ['Ana', 'Bruno', 'Elisa', 'Carla'],
+        correct: 2
+      },
+      {
+        id: 'Q11', domain: 'logica', domainLabel: 'Lógico-Matemático', type: 'mcq', weight: 1.5, quick: false,
+        prompt: 'Considere as premissas verdadeiras:\n1. Todos os engenheiros da equipe dominam Python.\n2. Alguns membros que dominam Python também falam japonês.\n3. Nenhum estagiário da equipe domina Python.\n\nO que se pode concluir com 100% de certeza?',
+        options: [
+          'Alguns engenheiros falam japonês.',
+          'Nenhum estagiário da equipe é engenheiro.',
+          'Nenhum estagiário fala japonês.',
+          'Todos que dominam Python são engenheiros.'
+        ],
+        correct: 1
+      },
+
+      // --- DOMÍNIO 3: VISUOESPACIAL (Q12-Q15) ---
+      {
+        id: 'Q12', domain: 'espacial', domainLabel: 'Inteligência Visuoespacial', type: 'visual-mcq', weight: 1.2, quick: true,
+        prompt: 'Qual das 4 peças abaixo é uma rotação exata da figura-alvo (sem espelhar/virar ao avesso)?',
+        visual: `<div class="w-28 h-28 mx-auto p-2 bg-slate-50 rounded-2xl border border-slate-200">${svgPolyomino(0, false)}</div>`,
+        options: [
+          svgPolyomino(90, true),
+          svgPolyomino(90, false), // Correta (1)
+          svgPolyomino(180, true),
+          svgPolyomino(270, true)
+        ],
+        correct: 1
+      },
+      {
+        id: 'Q13', domain: 'espacial', domainLabel: 'Inteligência Visuoespacial', type: 'visual-mcq', weight: 1.45, quick: false,
+        prompt: 'Ao dobrar a planificação abaixo para formar um cubo 3D (com os símbolos para fora), qual cubo pode ser formado?',
+        visual: svgCubeNet(),
+        options: [
+          svgIsoCube('✚', '◆', '■'), // Correta (0)
+          svgIsoCube('★', '✚', '■'),
+          svgIsoCube('●', '■', '◆'),
+          svgIsoCube('▲', '◆', '●')
+        ],
+        correct: 0
+      },
+      {
+        id: 'Q14', domain: 'espacial', domainLabel: 'Inteligência Visuoespacial', type: 'mcq', weight: 1.25, quick: true,
+        prompt: 'Quantos cubos idênticos compõem a estrutura 3D abaixo (incluindo os blocos ocultos que dão sustentação)?',
+        visual: svgBlockStack(),
+        options: ['9 cubos', '10 cubos', '11 cubos', '12 cubos'],
+        correct: 2
+      },
+      {
+        id: 'Q15', domain: 'espacial', domainLabel: 'Inteligência Visuoespacial', type: 'visual-mcq', weight: 1.35, quick: false,
+        prompt: 'Uma folha quadrada é dobrada ao meio verticalmente, depois horizontalmente, e recebe um furo no canto inferior direito externo. Como ela ficará ao ser desdobrada?',
+        visual: svgPaperFoldPrompt(),
+        options: [
+          svgPaperUnfolded([[22,22],[78,22],[22,78],[78,78]]), // Correta (0)
+          svgPaperUnfolded([[50,50]]),
+          svgPaperUnfolded([[22,50],[78,50]]),
+          svgPaperUnfolded([[38,38],[62,38],[38,62],[62,62]])
+        ],
+        correct: 0
+      },
+
+      // --- DOMÍNIO 4: VERBAL E ANALÓGICO (Q16-Q19) ---
+      {
+        id: 'Q16', domain: 'verbal', domainLabel: 'Raciocínio Verbal', type: 'mcq', weight: 1.1, quick: true,
+        prompt: 'Complete a analogia estrutural:',
+        highlight: 'Arquitetura está para Espaço assim como Música está para...',
+        options: ['Melodia', 'Tempo', 'Instrumento', 'Silêncio'],
+        correct: 1
+      },
+      {
+        id: 'Q17', domain: 'verbal', domainLabel: 'Raciocínio Verbal', type: 'mcq', weight: 1.1, quick: false,
+        prompt: 'Complete a analogia funcional:',
+        highlight: 'Bisturi está para Cirurgião assim como Compasso está para...',
+        options: ['Historiador', 'Escritor', 'Arquiteto', 'Pintor'],
+        correct: 2
+      },
+      {
+        id: 'Q18', domain: 'verbal', domainLabel: 'Raciocínio Verbal', type: 'mcq', weight: 1.25, quick: true,
+        prompt: 'Qual conceito NÃO pertence à mesma categoria lógica dos demais?',
+        options: ['Democracia', 'Monarquia', 'República', 'Constituição'],
+        correct: 3
+      },
+      {
+        id: 'Q19', domain: 'verbal', domainLabel: 'Raciocínio Verbal', type: 'mcq', weight: 1.4, quick: false,
+        prompt: 'Leia com atenção: "Em uma biblioteca, todos os livros raros ficam na sala climatizada. O manuscrito do século XVII está na sala climatizada. Porém, a sala climatizada também abriga mapas antigos que não são livros."\n\nQual inferência é estritamente válida?',
+        options: [
+          'O manuscrito do século XVII é obrigatoriamente um livro raro.',
+          'O manuscrito do século XVII é um mapa antigo.',
+          'Não é possível afirmar com certeza se o manuscrito é um livro raro apenas com essas informações.',
+          'Todos os itens da sala climatizada são do século XVII.'
+        ],
+        correct: 2
+      },
+
+      // --- DOMÍNIO 5: MEMÓRIA DE TRABALHO E VELOCIDADE (Q20-Q24) ---
+      {
+        id: 'Q20', domain: 'memoria', domainLabel: 'Memória e Velocidade', type: 'corsi', weight: 1.2, quick: true,
+        gridSize: 3, seqLen: 4,
+        prompt: 'Memória Visuoespacial (Blocos de Corsi — Nível 1): Observe a sequência de 4 blocos que irão acender e depois toque nos blocos na MESMA ordem.'
+      },
+      {
+        id: 'Q21', domain: 'memoria', domainLabel: 'Memória e Velocidade', type: 'corsi', weight: 1.45, quick: false,
+        gridSize: 4, seqLen: 5,
+        prompt: 'Memória Visuoespacial (Blocos de Corsi — Nível 2): Observe a sequência de 5 blocos na grade 4×4 e reproduza na MESMA ordem.'
+      },
+      {
+        id: 'Q22', domain: 'memoria', domainLabel: 'Memória e Velocidade', type: 'digits', weight: 1.3, quick: true,
+        seqLen: 5,
+        prompt: 'Span de Dígitos Inverso (Nível 1): Memorize os 5 dígitos exibidos um por um e digite-os na ORDEM INVERSA (de trás para frente).'
+      },
+      {
+        id: 'Q23', domain: 'memoria', domainLabel: 'Memória e Velocidade', type: 'digits', weight: 1.55, quick: false,
+        seqLen: 6,
+        prompt: 'Span de Dígitos Inverso (Nível 2): Memorize os 6 dígitos exibidos um por um e digite-os na ORDEM INVERSA (de trás para frente).'
+      },
+      {
+        id: 'Q24', domain: 'memoria', domainLabel: 'Memória e Velocidade', type: 'symbol-search', weight: 1.5, quick: true,
+        rounds: 8, timeLimit: 25,
+        prompt: 'Velocidade de Processamento (Busca de Símbolos): Você terá 25 segundos para 8 rodadas. Indique rapidamente se ALGUM dos 2 símbolos-alvo do topo aparece na fileira de 5 símbolos abaixo.'
+      }
+    ];
+
+    // ==================== ESTADO DA APLICAÇÃO ====================
+    const state = {
+      mode: 'complete',
+      activeQuestions: [],
+      currentIdx: 0,
+      answers: [], // { id, domain, weight, score (0..1) }
+      startTime: 0,
+      timerInterval: null,
+      elapsedSec: 0,
+      lastResult: null,
+      confirmCallback: null,
+      // Estados interativos
+      corsi: { seq: [], userSeq: [], phase: 'idle' },
+      digits: { seq: [], input: '', phase: 'idle' },
+      sprint: { round: 0, hits: 0, totalTimeMs: 0, roundStart: 0, timeLeft: 25, timer: null, currentPresent: false, active: false }
+    };
+
+    // ==================== FUNÇÕES AUXILIARES UI ====================
+    function showView(id) {
+      ['view-home', 'view-test', 'view-finish-form', 'view-result', 'view-admin'].forEach(v => {
+        document.getElementById(v).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const inTest = id === 'view-test';
+      document.getElementById('header-test-meta').classList.toggle('hidden', !inTest);
+      document.getElementById('header-test-meta').classList.toggle('flex', inTest);
+      document.getElementById('progress-bar-wrap').classList.toggle('hidden', !inTest);
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : (type === 'success' ? 'bg-[#0D9488]' : 'bg-[#0F172A]');
+      el.className = `${bg} text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-lg text-center fade-in`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function openConfirm(title, message, cb) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      state.confirmCallback = cb;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    // ==================== MOTOR DO TESTE ====================
+    function startTest(mode) {
+      state.mode = mode;
+      state.activeQuestions = mode === 'complete' ? [...QUESTIONS] : QUESTIONS.filter(q => q.quick);
+      state.currentIdx = 0;
+      state.answers = [];
+      state.elapsedSec = 0;
+      state.startTime = Date.now();
+
+      clearInterval(state.timerInterval);
+      document.getElementById('timer-display').textContent = '00:00';
+      state.timerInterval = setInterval(() => {
+        state.elapsedSec = Math.floor((Date.now() - state.startTime) / 1000);
+        document.getElementById('timer-display').textContent = formatTime(state.elapsedSec);
+      }, 1000);
+
+      showView('view-test');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = state.activeQuestions[state.currentIdx];
+      const total = state.activeQuestions.length;
+      const pct = Math.round(((state.currentIdx) / total) * 100);
+
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+      document.getElementById('question-domain-badge').textContent = q.domainLabel;
+      document.getElementById('question-counter').textContent = `Desafio ${state.currentIdx + 1} de ${total}`;
+
+      const card = document.getElementById('question-card');
+      card.innerHTML = '';
+
+      if (q.type === 'matrix') renderMatrixQuestion(q, card);
+      else if (q.type === 'mcq') renderMcqQuestion(q, card);
+      else if (q.type === 'visual-mcq') renderVisualMcqQuestion(q, card);
+      else if (q.type === 'corsi') renderCorsiQuestion(q, card);
+      else if (q.type === 'digits') renderDigitsQuestion(q, card);
+      else if (q.type === 'symbol-search') renderSymbolSearchQuestion(q, card);
+    }
+
+    function recordAndNext(score) {
+      const q = state.activeQuestions[state.currentIdx];
+      state.answers.push({ id: q.id, domain: q.domain, weight: q.weight, score });
+      state.currentIdx++;
+      if (state.currentIdx >= state.activeQuestions.length) {
+        clearInterval(state.timerInterval);
+        document.getElementById('progress-bar-fill').style.width = '100%';
+        showView('view-finish-form');
+      } else {
+        renderQuestion();
+      }
+    }
+
+    function renderMatrixQuestion(q, card) {
+      const gridCells = q.cells.map(c => c
+        ? `<div class="aspect-square bg-slate-50 border border-slate-200 rounded-xl p-1.5 flex items-center justify-center">${c}</div>`
+        : `<div class="aspect-square bg-indigo-50 border-2 border-dashed border-[#4F46E5] rounded-xl flex items-center justify-center text-2xl font-extrabold text-[#4F46E5]">?</div>`
+      ).join('');
+
+      const optionsHtml = q.options.map((opt, i) => `
+        <button onclick="app.selectOption(${i})" class="btn-touch aspect-square bg-white hover:bg-indigo-50 border-2 border-slate-200 hover:border-[#4F46E5] rounded-2xl p-2 flex flex-col items-center justify-center transition shadow-sm">
+          <div class="w-full h-full">${opt}</div>
+        </button>
+      `).join('');
+
+      card.innerHTML = `
+        <h3 class="text-base sm:text-lg font-bold text-[#0F172A] mb-4">${q.prompt}</h3>
+        <div class="max-w-[290px] sm:max-w-[330px] mx-auto grid grid-cols-3 gap-2 mb-6">${gridCells}</div>
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5 text-center">Selecione a alternativa correta:</div>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 max-w-xl mx-auto">${optionsHtml}</div>
+      `;
+    }
+
+    function renderMcqQuestion(q, card) {
+      const highlightHtml = q.highlight
+        ? `<div class="my-4 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 text-center font-extrabold text-lg sm:text-xl text-[#0F172A] tracking-wide">${q.highlight}</div>`
+        : '';
+      const visualHtml = q.visual ? `<div class="my-4">${q.visual}</div>` : '';
+      const optionsHtml = q.options.map((opt, i) => `
+        <button onclick="app.selectOption(${i})" class="btn-touch w-full text-left px-4 py-3.5 rounded-2xl border-2 border-slate-200 hover:border-[#4F46E5] hover:bg-indigo-50/50 bg-white font-semibold text-sm sm:text-base text-[#0F172A] flex items-center gap-3 transition">
+          <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0">${String.fromCharCode(65+i)}</span>
+          <span>${opt}</span>
+        </button>
+      `).join('');
+
+      card.innerHTML = `
+        <h3 class="text-base sm:text-lg font-bold text-[#0F172A] whitespace-pre-line leading-relaxed">${q.prompt}</h3>
+        ${highlightHtml}
+        ${visualHtml}
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">${optionsHtml}</div>
+      `;
+    }
+
+    function renderVisualMcqQuestion(q, card) {
+      const optionsHtml = q.options.map((opt, i) => `
+        <button onclick="app.selectOption(${i})" class="btn-touch bg-white hover:bg-indigo-50 border-2 border-slate-200 hover:border-[#4F46E5] rounded-2xl p-3 flex flex-col items-center justify-center gap-1 transition shadow-sm">
+          <div class="w-24 h-24 sm:w-28 sm:h-28">${opt}</div>
+          <span class="text-xs font-bold text-slate-500">Opção ${String.fromCharCode(65+i)}</span>
+        </button>
+      `).join('');
+
+      card.innerHTML = `
+        <h3 class="text-base sm:text-lg font-bold text-[#0F172A] mb-4">${q.prompt}</h3>
+        <div class="mb-5">${q.visual}</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">${optionsHtml}</div>
+      `;
+    }
+
+    // --- INTERATIVO 1: BLOCOS DE CORSI ---
+    function renderCorsiQuestion(q, card) {
+      const totalCells = q.gridSize * q.gridSize;
+      // Gerar sequência única aleatória
+      const pool = Array.from({ length: totalCells }, (_, i) => i);
+      const seq = [];
+      for (let i = 0; i < q.seqLen; i++) {
+        const r = Math.floor(Math.random() * pool.length);
+        seq.push(pool.splice(r, 1)[0]);
+      }
+      state.corsi = { seq, userSeq: [], phase: 'idle' };
+
+      const gridCols = q.gridSize === 3 ? 'grid-cols-3 max-w-[260px]' : 'grid-cols-4 max-w-[300px]';
+      const blocks = Array.from({ length: totalCells }, (_, i) => `
+        <button id="corsi-cell-${i}" onclick="app.handleCorsiTap(${i})" disabled
+          class="aspect-square rounded-2xl bg-slate-100 border-2 border-slate-300 transition-all duration-150"></button>
+      `).join('');
+
+      card.innerHTML = `
+        <h3 class="text-base sm:text-lg font-bold text-[#0F172A] mb-2">${q.prompt}</h3>
+        <p id="corsi-status" class="text-xs sm:text-sm font-semibold text-[#4F46E5] mb-4">Toque em "Iniciar Sequência" quando estiver pronto.</p>
+        <div class="grid ${gridCols} gap-2.5 mx-auto mb-5">${blocks}</div>
+        <div class="text-center">
+          <button id="corsi-start-btn" onclick="app.playCorsiSequence()" class="btn-touch px-6 rounded-xl bg-[#4F46E5] text-white font-bold text-sm shadow-sm">
+            Iniciar Sequência
+          </button>
+        </div>
+      `;
+    }
+
+    async function playCorsiSequence() {
+      if (state.corsi.phase !== 'idle') return;
+      state.corsi.phase = 'showing';
+      document.getElementById('corsi-start-btn').classList.add('hidden');
+      document.getElementById('corsi-status').textContent = 'Observe com atenção...';
+
+      for (const idx of state.corsi.seq) {
+        await new Promise(r => setTimeout(r, 320));
+        const el = document.getElementById(`corsi-cell-${idx}`);
+        if (el) el.classList.add('corsi-active');
+        await new Promise(r => setTimeout(r, 620));
+        if (el) el.classList.remove('corsi-active');
+      }
+
+      state.corsi.phase = 'input';
+      document.getElementById('corsi-status').textContent = `Sua vez! Toque nos ${state.corsi.seq.length} blocos na MESMA ordem.`;
+      const total = state.activeQuestions[state.currentIdx].gridSize ** 2;
+      for (let i = 0; i < total; i++) {
+        const el = document.getElementById(`corsi-cell-${i}`);
+        if (el) el.disabled = false;
+      }
+    }
+
+    function handleCorsiTap(idx) {
+      if (state.corsi.phase !== 'input') return;
+      const el = document.getElementById(`corsi-cell-${idx}`);
+      el.classList.add('corsi-clicked');
+      setTimeout(() => el.classList.remove('corsi-clicked'), 240);
+
+      state.corsi.userSeq.push(idx);
+      const remaining = state.corsi.seq.length - state.corsi.userSeq.length;
+      if (remaining > 0) {
+        document.getElementById('corsi-status').textContent = `Faltam ${remaining} bloco(s)...`;
+      } else {
+        state.corsi.phase = 'done';
+        let matches = 0;
+        state.corsi.seq.forEach((v, i) => { if (state.corsi.userSeq[i] === v) matches++; });
+        const score = matches === state.corsi.seq.length ? 1 : (matches >= state.corsi.seq.length - 1 ? 0.5 : 0);
+        setTimeout(() => recordAndNext(score), 350);
+      }
+    }
+
+    // --- INTERATIVO 2: SPAN DE DÍGITOS INVERSO ---
+    function renderDigitsQuestion(q, card) {
+      const seq = [];
+      for (let i = 0; i < q.seqLen; i++) {
+        let d;
+        do { d = Math.floor(Math.random() * 9) + 1; } while (i > 0 && seq[i-1] === d);
+        seq.push(d);
+      }
+      state.digits = { seq, input: '', phase: 'idle' };
+
+      const keys = [1,2,3,4,5,6,7,8,9,'⌫',0,'OK'].map(k => {
+        const action = k === '⌫' ? 'app.digitBackspace()' : (k === 'OK' ? 'app.digitSubmit()' : `app.digitPress('${k}')`);
+        const style = k === 'OK' ? 'bg-[#0D9488] text-white' : (k === '⌫' ? 'bg-slate-200 text-slate-700' : 'bg-white border border-slate-300 text-[#0F172A]');
+        return `<button onclick="${action}" class="btn-touch rounded-xl font-bold text-lg ${style} shadow-sm">${k}</button>`;
+      }).join('');
+
+      card.innerHTML = `
+        <h3 class="text-base sm:text-lg font-bold text-[#0F172A] mb-2">${q.prompt}</h3>
+        <div id="digit-display-box" class="my-5 h-24 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-4xl font-extrabold tracking-widest">
+          <span class="text-sm font-medium text-slate-300">Pronto para memorizar?</span>
+        </div>
+        <div id="digit-start-wrap" class="text-center">
+          <button onclick="app.playDigits()" class="btn-touch px-6 rounded-xl bg-[#4F46E5] text-white font-bold text-sm shadow-sm">
+            Exibir Dígitos
+          </button>
+        </div>
+        <div id="digit-keypad-wrap" class="hidden max-w-[260px] mx-auto space-y-3">
+          <p class="text-xs font-bold text-center text-[#4F46E5]">Digite os ${q.seqLen} dígitos na ORDEM INVERSA:</p>
+          <div class="grid grid-cols-3 gap-2">${keys}</div>
+        </div>
+      `;
+    }
+
+    async function playDigits() {
+      if (state.digits.phase !== 'idle') return;
+      state.digits.phase = 'showing';
+      document.getElementById('digit-start-wrap').classList.add('hidden');
+      const box = document.getElementById('digit-display-box');
+
+      for (const d of state.digits.seq) {
+        box.textContent = '';
+        await new Promise(r => setTimeout(r, 220));
+        box.textContent = d;
+        await new Promise(r => setTimeout(r, 850));
+      }
+      box.textContent = '_ '.repeat(state.digits.seq.length).trim();
+      state.digits.phase = 'input';
+      document.getElementById('digit-keypad-wrap').classList.remove('hidden');
+    }
+
+    function updateDigitBox() {
+      const len = state.digits.seq.length;
+      const chars = state.digits.input.split('');
+      while (chars.length < len) chars.push('_');
+      document.getElementById('digit-display-box').textContent = chars.join(' ');
+    }
+
+    function digitPress(n) {
+      if (state.digits.phase !== 'input') return;
+      if (state.digits.input.length < state.digits.seq.length) {
+        state.digits.input += n;
+        updateDigitBox();
+      }
+    }
+
+    function digitBackspace() {
+      if (state.digits.phase !== 'input') return;
+      state.digits.input = state.digits.input.slice(0, -1);
+      updateDigitBox();
+    }
+
+    function digitSubmit() {
+      if (state.digits.phase !== 'input') return;
+      if (state.digits.input.length < state.digits.seq.length) {
+        showToast(`Digite todos os ${state.digits.seq.length} dígitos.`, 'error');
+        return;
+      }
+      const expected = [...state.digits.seq].reverse().join('');
+      const score = state.digits.input === expected ? 1 : 0;
+      recordAndNext(score);
+    }
+
+    // --- INTERATIVO 3: BUSCA DE SÍMBOLOS (SPRINT 25s / 8 RODADAS) ---
+    function renderSymbolSearchQuestion(q, card) {
+      state.sprint = { round: 0, hits: 0, totalTimeMs: 0, roundStart: 0, timeLeft: q.timeLimit, timer: null, currentPresent: false, active: false };
+      card.innerHTML = `
+        <h3 class="text-base sm:text-lg font-bold text-[#0F172A] mb-2">${q.prompt}</h3>
+        <div id="sprint-intro" class="py-6 text-center space-y-4">
+          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-50 text-amber-700 text-xs font-bold border border-amber-200">
+            8 rodadas rápidas • Limite de 25 segundos
+          </div>
+          <div>
+            <button onclick="app.startSprint()" class="btn-touch px-7 rounded-xl bg-[#4F46E5] text-white font-bold text-sm shadow-md">
+              Iniciar Sprint de Velocidade
+            </button>
+          </div>
+        </div>
+        <div id="sprint-arena" class="hidden space-y-5">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span id="sprint-round-label" class="text-slate-600">Rodada 1 de 8</span>
+            <span id="sprint-timer-label" class="px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200">25s</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-200 text-center">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#4F46E5] mb-2">Símbolos-Alvo</div>
+            <div id="sprint-targets" class="flex items-center justify-center gap-4"></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Grupo de Busca</div>
+            <div id="sprint-row" class="grid grid-cols-5 gap-2 max-w-md mx-auto"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="app.answerSprint(true)" class="btn-touch rounded-2xl bg-[#0D9488] hover:bg-teal-700 text-white font-extrabold text-sm sm:text-base shadow-sm">
+              ESTÁ PRESENTE
+            </button>
+            <button onclick="app.answerSprint(false)" class="btn-touch rounded-2xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold text-sm sm:text-base shadow-sm">
+              NÃO ESTÁ
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startSprint() {
+      document.getElementById('sprint-intro').classList.add('hidden');
+      document.getElementById('sprint-arena').classList.remove('hidden');
+      state.sprint.active = true;
+      nextSprintRound();
+      state.sprint.timer = setInterval(() => {
+        state.sprint.timeLeft--;
+        const lbl = document.getElementById('sprint-timer-label');
+        if (lbl) lbl.textContent = `${state.sprint.timeLeft}s`;
+        if (state.sprint.timeLeft <= 0) finishSprint();
+      }, 1000);
+    }
+
+    function nextSprintRound() {
+      const q = state.activeQuestions[state.currentIdx];
+      if (state.sprint.round >= q.rounds) {
+        finishSprint();
+        return;
+      }
+      state.sprint.round++;
+      document.getElementById('sprint-round-label').textContent = `Rodada ${state.sprint.round} de ${q.rounds}`;
+
+      const indices = Array.from({ length: SEARCH_SYMBOLS.length }, (_, i) => i).sort(() => Math.random() - 0.5);
+      const targets = [indices[0], indices[1]];
+      const isPresent = Math.random() < 0.5;
+      state.sprint.currentPresent = isPresent;
+
+      let row = indices.slice(2, 7);
+      if (isPresent) {
+        const replacePos = Math.floor(Math.random() * 5);
+        row[replacePos] = targets[Math.floor(Math.random() * 2)];
+      }
+
+      const renderSym = idx => `<div class="w-12 h-12 sm:w-14 sm:h-14 bg-white rounded-xl border border-slate-200 p-1.5 flex items-center justify-center shadow-sm"><svg viewBox="0 0 48 48" class="w-full h-full">${SEARCH_SYMBOLS[idx]}</svg></div>`;
+      document.getElementById('sprint-targets').innerHTML = targets.map(renderSym).join('');
+      document.getElementById('sprint-row').innerHTML = row.map(renderSym).join('');
+      state.sprint.roundStart = performance.now();
+    }
+
+    function answerSprint(userSaysPresent) {
+      if (!state.sprint.active) return;
+      state.sprint.totalTimeMs += (performance.now() - state.sprint.roundStart);
+      if (userSaysPresent === state.sprint.currentPresent) state.sprint.hits++;
+      nextSprintRound();
+    }
+
+    function finishSprint() {
+      clearInterval(state.sprint.timer);
+      state.sprint.active = false;
+      const q = state.activeQuestions[state.currentIdx];
+      const acc = state.sprint.hits / q.rounds;
+      const avgSec = state.sprint.round > 0 ? (state.sprint.totalTimeMs / state.sprint.round) / 1000 : 4;
+      const speedBonus = avgSec < 2.2 ? 0.1 : (avgSec < 3.0 ? 0.05 : 0);
+      const finalScore = Math.min(1, acc + (acc > 0.5 ? speedBonus : 0));
+      recordAndNext(finalScore);
+    }
+
+    // ==================== CÁLCULO PSICOMÉTRICO ====================
+    // Aproximação de erf(x) (Abramowitz & Stegun) para percentil exato da Normal
+    function erf(x) {
+      const sign = x >= 0 ? 1 : -1;
+      x = Math.abs(x);
+      const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+      const t = 1.0 / (1.0 + p * x);
+      const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+      return sign * y;
+    }
+
+    function iqToPercentile(iq) {
+      const z = (iq - 100) / 15;
+      const cdf = 0.5 * (1 + erf(z / Math.SQRT2));
+      return Math.max(1, Math.min(99.9, +(cdf * 100).toFixed(1)));
+    }
+
+    function classifyIQ(iq) {
+      if (iq >= 130) return 'Muito Superior';
+      if (iq >= 120) return 'Superior';
+      if (iq >= 110) return 'Acima da Média';
+      if (iq >= 90) return 'Média';
+      return 'Abaixo da Média';
+    }
+
+    async function submitParticipant(e) {
+      e.preventDefault();
+      const name = document.getElementById('input-name').value.trim();
+      const ageVal = document.getElementById('input-age').value.trim();
+      if (!name) return;
+
+      // Pontuação ponderada
+      let weightedSum = 0, totalWeight = 0, rawCorrect = 0;
+      const domainStats = {
+        matrizes: { sum: 0, max: 0, label: 'Matrizes' },
+        logica: { sum: 0, max: 0, label: 'Lógica' },
+        espacial: { sum: 0, max: 0, label: 'Espacial' },
+        verbal: { sum: 0, max: 0, label: 'Verbal' },
+        memoria: { sum: 0, max: 0, label: 'Memória/Vel.' }
+      };
+
+      state.answers.forEach(a => {
+        weightedSum += a.score * a.weight;
+        totalWeight += a.weight;
+        if (a.score >= 0.75) rawCorrect++;
+        domainStats[a.domain].sum += a.score * a.weight;
+        domainStats[a.domain].max += a.weight;
+      });
+
+      const baseRatio = totalWeight > 0 ? (weightedSum / totalWeight) : 0;
+      // Bônus discreto de eficiência de tempo (máx +0.03)
+      const expectedSec = state.mode === 'complete' ? 900 : 450;
+      const timeBonus = (baseRatio >= 0.5 && state.elapsedSec < expectedSec)
+        ? Math.min(0.03, ((expectedSec - state.elapsedSec) / expectedSec) * 0.03)
+        : 0;
+
+      const finalRatio = Math.min(1, baseRatio + timeBonus);
+      // Mapeamento para QI 75..145 (Média 100, DP 15)
+      const iq = Math.round(75 + finalRatio * 70);
+      const percentile = iqToPercentile(iq);
+      const classification = classifyIQ(iq);
+      const accuracy = Math.round((rawCorrect / state.answers.length) * 100);
+      const code = `NM-2026-${Math.random().toString(36).substring(2, 6).toUpperCase()}`;
+
+      const domainScores = {};
+      Object.keys(domainStats).forEach(k => {
+        domainScores[k] = domainStats[k].max > 0 ? Math.round((domainStats[k].sum / domainStats[k].max) * 100) : 0;
+      });
+
+      const resultObj = {
+        name,
+        age: ageVal ? Number(ageVal) : null,
+        mode: state.mode === 'complete' ? 'Completa' : 'Rápida',
+        iq,
+        percentile,
+        classification,
+        accuracy,
+        rawCorrect,
+        totalQuestions: state.answers.length,
+        durationSec: state.elapsedSec,
+        durationText: formatTime(state.elapsedSec),
+        domainScores,
+        code,
+        dateISO: new Date().toISOString(),
+        dateText: new Date().toLocaleDateString('pt-BR')
+      };
+
+      state.lastResult = resultObj;
+      renderResultScreen(resultObj);
+      showView('view-result');
+
+      // Salvar no Firestore + Webhook opcional
+      saveResultRemotely(resultObj);
+    }
+
+    async function saveResultRemotely(res) {
+      // Guarda localmente em memória também
+      remoteResults.unshift({ id: 'local-' + Date.now(), ...res });
+
+      if (db && currentUser) {
+        try {
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'iq_test_results'), res);
+        } catch (err) {
+          console.warn('Erro ao salvar no Firestore:', err);
+        }
+      }
+
+      if (savedWebhookUrl) {
+        try {
+          fetch(savedWebhookUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(res)
+          }).catch(() => {});
+        } catch (e) {}
+      }
+    }
+
+    // ==================== RENDERIZAÇÃO DO RELATÓRIO ====================
+    function renderResultScreen(res) {
+      document.getElementById('res-mode-label').textContent = `Avaliação ${res.mode}`;
+      document.getElementById('res-name').textContent = res.name;
+      document.getElementById('res-code').textContent = res.code;
+      document.getElementById('res-classification').textContent = res.classification;
+      document.getElementById('res-percentile').textContent = `${res.percentile}%`;
+      document.getElementById('res-accuracy').textContent = `${res.accuracy}%`;
+      document.getElementById('res-duration').textContent = res.durationText;
+
+      // Animação numérica do QI
+      const iqEl = document.getElementById('res-iq');
+      let cur = 70;
+      const step = () => {
+        cur += Math.max(1, Math.ceil((res.iq - cur) / 8));
+        iqEl.textContent = cur;
+        if (cur < res.iq) requestAnimationFrame(step);
+        else iqEl.textContent = res.iq;
+      };
+      requestAnimationFrame(step);
+
+      // Curva de Gauss SVG
+      renderGaussSVG(res.iq);
+
+      // Gráfico de Radar SVG
+      renderRadarSVG(res.domainScores);
+
+      // Barras + Análise Textual
+      const labels = {
+        matrizes: 'Matrizes Progressivas (Raciocínio Fluido)',
+        logica: 'Raciocínio Lógico-Matemático',
+        espacial: 'Inteligência Visuoespacial',
+        verbal: 'Raciocínio Verbal e Analógico',
+        memoria: 'Memória de Trabalho e Velocidade'
+      };
+
+      const barsHtml = Object.keys(labels).map(k => {
+        const val = res.domainScores[k];
+        return `
+          <div>
+            <div class="flex justify-between text-xs sm:text-sm font-semibold mb-1">
+              <span class="text-slate-700">${labels[k]}</span>
+              <span class="text-[#4F46E5] font-bold">${val}%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-[#4F46E5] to-[#0D9488] rounded-full transition-all duration-700" style="width:${val}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('domain-bars-container').innerHTML = barsHtml;
+
+      const sorted = Object.entries(res.domainScores).sort((a, b) => b[1] - a[1]);
+      const best = labels[sorted[0][0]];
+      const lowest = labels[sorted[sorted.length - 1][0]];
+      document.getElementById('personalized-analysis').innerHTML = `
+        <strong>Síntese Cognitiva:</strong> Seu resultado de <strong>QI ${res.iq}</strong> (${res.classification}) posiciona você no <strong>percentil ${res.percentile}%</strong>, ou seja, acima de aproximadamente ${res.percentile}% da população de referência. Seu principal ponto forte destacou-se em <strong>${best} (${sorted[0][1]}%)</strong>. Como oportunidade de desenvolvimento contínuo, exercícios focados em <strong>${lowest} (${sorted[sorted.length - 1][1]}%)</strong> podem ampliar ainda mais seu equilíbrio cognitivo.
+      `;
+
+      // Preencher Certificado Visual
+      document.getElementById('cert-code').textContent = res.code;
+      document.getElementById('cert-name').textContent = res.name;
+      document.getElementById('cert-iq').textContent = res.iq;
+      document.getElementById('cert-percentile').textContent = `${res.percentile}%`;
+      document.getElementById('cert-classification').textContent = res.classification;
+      document.getElementById('cert-date').textContent = res.dateText;
+
+      const shortLabels = { matrizes: 'Matrizes', logica: 'Lógica', espacial: 'Espacial', verbal: 'Verbal', memoria: 'Memória/Vel.' };
+      document.getElementById('cert-domains-row').innerHTML = Object.keys(shortLabels).map(k => `
+        <div class="bg-white border border-slate-200 rounded-lg py-1.5 px-2">
+          <div class="text-slate-500">${shortLabels[k]}</div>
+          <div class="font-bold text-[#0F172A]">${res.domainScores[k]}%</div>
+        </div>
+      `).join('');
+    }
+
+    function renderGaussSVG(iq) {
+      const w = 360, h = 165, pad = 24;
+      const minIQ = 55, maxIQ = 145;
+      const xOf = v => pad + ((v - minIQ) / (maxIQ - minIQ)) * (w - 2 * pad);
+      const yOf = v => {
+        const z = (v - 100) / 15;
+        const density = Math.exp(-0.5 * z * z);
+        return h - 30 - density * 105;
+      };
+
+      let path = `M ${xOf(minIQ)} ${h - 30} `;
+      for (let v = minIQ; v <= maxIQ; v += 1) {
+        path += `L ${xOf(v).toFixed(1)} ${yOf(v).toFixed(1)} `;
+      }
+      path += `L ${xOf(maxIQ)} ${h - 30} Z`;
+
+      const clampedIQ = Math.max(minIQ, Math.min(maxIQ, iq));
+      const mx = xOf(clampedIQ);
+      const my = yOf(clampedIQ);
+
+      const ticks = [70, 85, 100, 115, 130, 145].map(t => `
+        <line x1="${xOf(t)}" y1="${h-30}" x2="${xOf(t)}" y2="${h-25}" stroke="#94A3B8" stroke-width="1"/>
+        <text x="${xOf(t)}" y="${h-12}" text-anchor="middle" font-size="10" fill="#64748B">${t}</text>
+      `).join('');
+
+      document.getElementById('gauss-chart-container').innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-auto">
+          <defs>
+            <linearGradient id="gaussGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#4F46E5" stop-opacity="0.03"/>
+            </linearGradient>
+          </defs>
+          <path d="${path}" fill="url(#gaussGrad)" stroke="#4F46E5" stroke-width="2.5"/>
+          <line x1="${pad}" y1="${h-30}" x2="${w-pad}" y2="${h-30}" stroke="#CBD5E1" stroke-width="1.5"/>
+          ${ticks}
+          <line x1="${mx}" y1="${my}" x2="${mx}" y2="${h-30}" stroke="#0D9488" stroke-width="2.5" stroke-dasharray="4 2"/>
+          <circle cx="${mx}" cy="${my}" r="5.5" fill="#0D9488" stroke="#FFFFFF" stroke-width="2"/>
+          <rect x="${Math.min(w-74, Math.max(4, mx-32))}" y="${Math.max(4, my-26)}" width="64" height="19" rx="6" fill="#0F172A"/>
+          <text x="${Math.min(w-42, Math.max(36, mx))}" y="${Math.max(17, my-13)}" text-anchor="middle" font-size="10" font-weight="bold" fill="#FFFFFF">Você: ${iq}</text>
+        </svg>
+      `;
+    }
+
+    function renderRadarSVG(scores) {
+      const keys = ['matrizes', 'logica', 'espacial', 'verbal', 'memoria'];
+      const labels = ['Matrizes', 'Lógica', 'Espacial', 'Verbal', 'Memória'];
+      const cx = 130, cy = 115, maxR = 78;
+
+      const pt = (i, r) => {
+        const a = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+        return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+      };
+
+      const rings = [0.25, 0.5, 0.75, 1].map(f => {
+        const pts = keys.map((_, i) => pt(i, maxR * f).map(n => n.toFixed(1)).join(',')).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="#E2E8F0" stroke-width="1.2"/>`;
+      }).join('');
+
+      const axes = keys.map((_, i) => {
+        const [x, y] = pt(i, maxR);
+        const [lx, ly] = pt(i, maxR + 18);
+        return `
+          <line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#E2E8F0" stroke-width="1"/>
+          <text x="${lx}" y="${ly + 3}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">${labels[i]}</text>
+        `;
+      }).join('');
+
+      const dataPts = keys.map((k, i) => pt(i, maxR * (Math.max(10, scores[k]) / 100)).map(n => n.toFixed(1)).join(',')).join(' ');
+      const dots = keys.map((k, i) => {
+        const [x, y] = pt(i, maxR * (Math.max(10, scores[k]) / 100));
+        return `<circle cx="${x}" cy="${y}" r="4" fill="#4F46E5" stroke="#fff" stroke-width="1.5"/>`;
+      }).join('');
+
+      document.getElementById('radar-chart-container').innerHTML = `
+        <svg viewBox="0 0 260 230" class="w-full max-w-[280px] h-auto">
+          ${rings}${axes}
+          <polygon points="${dataPts}" fill="rgba(79,70,229,0.22)" stroke="#4F46E5" stroke-width="2.5"/>
+          ${dots}
+        </svg>
+      `;
+    }
+
+    // ==================== CERTIFICADO PNG VIA CANVAS NATIVO (1600x1130) ====================
+    function downloadCertificatePNG() {
+      const res = state.lastResult;
+      if (!res) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1600;
+      canvas.height = 1130;
+      const ctx = canvas.getContext('2d');
+
+      // Fundo creme suave
+      ctx.fillStyle = '#FFFDF9';
+      ctx.fillRect(0, 0, 1600, 1130);
+
+      // Moldura dupla Navy + Dourado
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 18;
+      ctx.strokeRect(36, 36, 1528, 1058);
+
+      ctx.strokeStyle = '#D4AF37';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(64, 64, 1472, 1002);
+
+      // Selo geométrico topo esquerdo
+      ctx.save();
+      ctx.translate(155, 155);
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i - Math.PI / 6;
+        const x = 48 * Math.cos(a), y = 48 * Math.sin(a);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = '#0F172A';
+      ctx.fill();
+      ctx.strokeStyle = '#D4AF37';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
+      ctx.strokeStyle = '#D4AF37';
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#0D9488';
+      ctx.fill();
+      ctx.restore();
+
+      // Cabeçalho
+      ctx.fillStyle = '#0F172A';
+      ctx.font = '800 38px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('NEUROMETRIC QI', 225, 152);
+      ctx.fillStyle = '#64748B';
+      ctx.font = '600 18px Inter, sans-serif';
+      ctx.fillText('CERTIFICADO DE AVALIAÇÃO COGNITIVA AVANÇADA', 225, 184);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#64748B';
+      ctx.font = '600 16px Inter, sans-serif';
+      ctx.fillText('CÓDIGO DE VERIFICAÇÃO', 1480, 148);
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 24px monospace';
+      ctx.fillText(res.code, 1480, 182);
+
+      // Linha divisória
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(110, 235);
+      ctx.lineTo(1490, 235);
+      ctx.stroke();
+
+      // Corpo
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#64748B';
+      ctx.font = '600 22px Inter, sans-serif';
+      ctx.fillText('CERTIFICAMOS QUE', 800, 320);
+
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 64px Georgia, serif';
+      ctx.fillText(res.name, 800, 410);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '400 24px Inter, sans-serif';
+      ctx.fillText(`concluiu com êxito a Avaliação Cognitiva Multidimensional (${res.mode}),`, 800, 470);
+      ctx.fillText('obtendo os seguintes indicadores psicométricos:', 800, 506);
+
+      // Caixa Destaque QI / Percentil / Classificação
+      ctx.fillStyle = '#F8FAFC';
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(260, 555, 1080, 165, 20);
+      ctx.fill();
+      ctx.stroke();
+
+      const drawMetric = (x, label, value, color) => {
+        ctx.fillStyle = '#64748B';
+        ctx.font = '700 18px Inter, sans-serif';
+        ctx.fillText(label, x, 610);
+        ctx.fillStyle = color;
+        ctx.font = '800 54px Inter, sans-serif';
+        ctx.fillText(value, x, 680);
+      };
+      drawMetric(450, 'QI ESTIMADO', String(res.iq), '#4F46E5');
+      drawMetric(800, 'PERCENTIL', `${res.percentile}%`, '#0F172A');
+      drawMetric(1150, 'CLASSIFICAÇÃO', res.classification, '#0D9488');
+
+      // 5 Domínios
+      const dKeys = [
+        ['Matrizes', res.domainScores.matrizes],
+        ['Lógica', res.domainScores.logica],
+        ['Espacial', res.domainScores.espacial],
+        ['Verbal', res.domainScores.verbal],
+        ['Memória/Vel.', res.domainScores.memoria]
+      ];
+      dKeys.forEach(([lbl, val], idx) => {
+        const bx = 210 + idx * 245;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.beginPath();
+        ctx.roundRect(bx, 765, 210, 110, 14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#64748B';
+        ctx.font = '600 18px Inter, sans-serif';
+        ctx.fillText(lbl, bx + 105, 808);
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '800 32px Inter, sans-serif';
+        ctx.fillText(`${val}%`, bx + 105, 854);
+      });
+
+      // Rodapé
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.beginPath();
+      ctx.moveTo(110, 940);
+      ctx.lineTo(1490, 940);
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 20px Inter, sans-serif';
+      ctx.fillText(`Data da Avaliação: ${res.dateText}  •  Duração: ${res.durationText}`, 120, 995);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#64748B';
+      ctx.font = 'italic 19px Inter, sans-serif';
+      ctx.fillText('Estimativa cognitiva educacional • NeuroMetric QI', 1480, 995);
+
+      const link = document.createElement('a');
+      link.download = `Certificado-NeuroMetric-QI-${res.name.replace(/\s+/g, '-')}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('Certificado PNG baixado com sucesso!', 'success');
+    }
+
+    function getSummaryText() {
+      const r = state.lastResult;
+      return `🧠 *NeuroMetric QI — Resultado*\nParticipante: ${r.name}\nQI Estimado: *${r.iq}* (${r.classification})\nPercentil: ${r.percentile}%\nAcertos: ${r.accuracy}% | Tempo: ${r.durationText}\nDomínios: Matrizes ${r.domainScores.matrizes}% | Lógica ${r.domainScores.logica}% | Espacial ${r.domainScores.espacial}% | Verbal ${r.domainScores.verbal}% | Memória/Vel. ${r.domainScores.memoria}%\nCódigo: ${r.code}`;
+    }
+
+    function shareWhatsApp() {
+      const text = encodeURIComponent(getSummaryText());
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+
+    function copySummary() {
+      const ta = document.createElement('textarea');
+      ta.value = getSummaryText().replace(/\*/g, '');
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast('Resumo copiado para a área de transferência!', 'success');
+    }
+
+    // ==================== ÁREA DO AVALIADOR ====================
+    function openPinModal() {
+      document.getElementById('input-pin').value = '';
+      document.getElementById('modal-pin').classList.remove('hidden');
+      setTimeout(() => document.getElementById('input-pin').focus(), 100);
+    }
+
+    function closePinModal() {
+      document.getElementById('modal-pin').classList.add('hidden');
+    }
+
+    function verifyPin() {
+      const pin = document.getElementById('input-pin').value.trim();
+      if (pin === '2026') {
+        closePinModal();
+        openAdminPanel();
+      } else {
+        showToast('PIN incorreto. Tente novamente.', 'error');
+      }
+    }
+
+    function openAdminPanel() {
+      showView('view-admin');
+      if (db && currentUser) {
+        if (unsubscribeAdmin) unsubscribeAdmin();
+        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'iq_test_results');
+        unsubscribeAdmin = onSnapshot(colRef, (snapshot) => {
+          remoteResults = snapshot.docs.map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.dateISO || '').localeCompare(a.dateISO || ''));
+          document.getElementById('admin-sync-badge').textContent = 'Tempo Real (Nuvem)';
+          renderAdminList();
+        }, (err) => {
+          console.warn('Erro onSnapshot:', err);
+          document.getElementById('admin-sync-badge').textContent = 'Modo Local';
+          renderAdminList();
+        });
+      } else {
+        document.getElementById('admin-sync-badge').textContent = 'Sessão Local';
+        renderAdminList();
+      }
+    }
+
+    function renderAdminList() {
+      const q = (document.getElementById('admin-search').value || '').toLowerCase();
+      const filtered = remoteResults.filter(r =>
+        (r.name || '').toLowerCase().includes(q) || (r.code || '').toLowerCase().includes(q)
+      );
+
+      document.getElementById('admin-kpi-total').textContent = remoteResults.length;
+      if (remoteResults.length > 0) {
+        const avg = Math.round(remoteResults.reduce((s, r) => s + (r.iq || 0), 0) / remoteResults.length);
+        const max = Math.max(...remoteResults.map(r => r.iq || 0));
+        document.getElementById('admin-kpi-avg').textContent = avg;
+        document.getElementById('admin-kpi-max').textContent = max;
+      } else {
+        document.getElementById('admin-kpi-avg').textContent = '--';
+        document.getElementById('admin-kpi-max').textContent = '--';
+      }
+
+      const listEl = document.getElementById('admin-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Nenhum resultado encontrado.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => `
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-sm text-[#0F172A]">${r.name}</span>
+              ${r.age ? `<span class="text-xs text-slate-500">(${r.age} anos)</span>` : ''}
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-[#4F46E5]">QI ${r.iq}</span>
+              <span class="text-[11px] font-semibold text-[#0D9488]">${r.classification}</span>
+            </div>
+            <div class="text-[11px] text-slate-500">
+              ${r.dateText || ''} • ${r.mode || ''} • Percentil ${r.percentile}% • Tempo ${r.durationText || ''} • Cód: ${r.code || ''}
+            </div>
+            <div class="text-[11px] text-slate-600">
+              Matrizes: <strong>${r.domainScores?.matrizes ?? 0}%</strong> |
+              Lógica: <strong>${r.domainScores?.logica ?? 0}%</strong> |
+              Espacial: <strong>${r.domainScores?.espacial ?? 0}%</strong> |
+              Verbal: <strong>${r.domainScores?.verbal ?? 0}%</strong> |
+              Memória: <strong>${r.domainScores?.memoria ?? 0}%</strong>
+            </div>
+          </div>
+          <button onclick="app.deleteRecord('${r.id}')" class="self-start sm:self-center text-xs font-bold text-rose-600 hover:bg-rose-50 px-3 py-2 rounded-lg transition">
+            Excluir
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function deleteRecord(docId) {
+      openConfirm('Excluir Registro', 'Deseja remover permanentemente este resultado?', async () => {
+        if (db && currentUser && !docId.startsWith('local-')) {
+          try {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'iq_test_results', docId));
+            showToast('Registro excluído.', 'success');
+          } catch (e) { showToast('Erro ao excluir registro.', 'error'); }
+        } else {
+          remoteResults = remoteResults.filter(r => r.id !== docId);
+          renderAdminList();
+          showToast('Registro excluído.', 'success');
+        }
+      });
+    }
+
+    function exportCSV() {
+      if (remoteResults.length === 0) {
+        showToast('Não há registros para exportar.', 'error');
+        return;
+      }
+      const headers = ['Data', 'Codigo', 'Nome', 'Idade', 'Modo', 'QI', 'Percentil', 'Classificacao', 'Acertos%', 'Duracao', 'Matrizes%', 'Logica%', 'Espacial%', 'Verbal%', 'Memoria%'];
+      const rows = remoteResults.map(r => [
+        r.dateText, r.code, `"${(r.name || '').replace(/"/g, '""')}"`, r.age || '', r.mode, r.iq, r.percentile,
+        `"${r.classification}"`, r.accuracy, r.durationText,
+        r.domainScores?.matrizes ?? 0, r.domainScores?.logica ?? 0, r.domainScores?.espacial ?? 0,
+        r.domainScores?.verbal ?? 0, r.domainScores?.memoria ?? 0
+      ].join(','));
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `NeuroMetric-QI-Resultados-${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+      showToast('Arquivo CSV exportado!', 'success');
+    }
+
+    async function saveWebhook() {
+      const url = document.getElementById('admin-webhook-url').value.trim();
+      savedWebhookUrl = url;
+      if (db && currentUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'app_settings', 'webhook'), { url });
+          showToast('URL de integração salva na nuvem!', 'success');
+          return;
+        } catch (e) {}
+      }
+      showToast('URL de integração salva nesta sessão.', 'success');
+    }
+
+    // ==================== API PÚBLICA PARA EVENTOS HTML ====================
+    window.app = {
+      startTest,
+      selectOption(idx) {
+        const q = state.activeQuestions[state.currentIdx];
+        recordAndNext(idx === q.correct ? 1 : 0);
+      },
+      playCorsiSequence,
+      handleCorsiTap,
+      playDigits,
+      digitPress,
+      digitBackspace,
+      digitSubmit,
+      startSprint,
+      answerSprint,
+      submitParticipant,
+      downloadCertificatePNG,
+      shareWhatsApp,
+      copySummary,
+      openPinModal,
+      closePinModal,
+      verifyPin,
+      renderAdminList,
+      deleteRecord,
+      exportCSV,
+      saveWebhook,
+      goHome() {
+        clearInterval(state.timerInterval);
+        clearInterval(state.sprint.timer);
+        showView('view-home');
+      },
+      confirmGoHome() {
+        if (!document.getElementById('view-test').classList.contains('hidden')) {
+          openConfirm('Sair da Avaliação', 'Seu progresso atual será perdido. Deseja realmente sair?', () => window.app.goHome());
+        } else {
+          window.app.goHome();
+        }
+      },
+      closeConfirm(confirmed) {
+        document.getElementById('modal-confirm').classList.add('hidden');
+        if (confirmed && state.confirmCallback) state.confirmCallback();
+        state.confirmCallback = null;
+      }
+    };
+
+    // Inicializar ao carregar
+    window.addEventListener('load', () => {
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
